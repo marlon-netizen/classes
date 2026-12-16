@@ -69,16 +69,24 @@ main{padding:24px 0 56px}
 .prob.done{border-color:var(--good)}
 .prob .num{font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between}
 .prob .num .badge{color:var(--good)}
-.q{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.45rem;margin:8px 0 4px;overflow-x:auto;padding:4px 0}
-.qt{font-size:1rem;color:var(--muted);margin:6px 0 0}
-.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .18em;line-height:1.2}
-.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .28em .06em}
-.frac>span:last-child{padding:.06em .28em 0}
-.frac .frac{font-size:.85em}
-.q .mixed{display:inline-flex;align-items:center}
-.sp{display:inline-block;width:.15em}
-.q sup{font-size:.62em;line-height:0}
-.q .pw{display:inline-flex;align-items:flex-start}
+.q{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.5rem;margin:8px 0 4px;padding:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:.2em .42em;overflow-x:auto}
+.q.sm{font-size:1.15rem;padding:0;margin:0;overflow:visible}
+.frac{display:inline-grid;grid-template-rows:1fr 1fr;text-align:center;line-height:1.2}
+.frac>.t,.frac>.b{display:flex;flex-direction:column;padding:0 .3em}
+.frac>.t{justify-content:flex-end;border-bottom:.07em solid currentColor;padding-bottom:.08em}
+.frac>.b{justify-content:flex-start;padding-top:.08em}
+.frac .r{display:flex;align-items:center;justify-content:center;gap:.3em}
+.frac .frac{font-size:.82em}
+.un{margin-right:-.14em}
+.mixed{display:inline-flex;align-items:center;gap:.08em}
+.sp{display:none}
+.pr{display:inline-flex;align-items:center;align-self:center;gap:.3em}
+.pr>.in{display:flex;align-items:center;gap:.3em}
+.pr>i{align-self:stretch;width:.4em;flex:none;border:0 solid currentColor}
+.pr>i.l{border-left-width:.075em;border-radius:100% 0 0 100%/50% 0 0 50%}
+.pr>i.r{border-right-width:.075em;border-radius:0 100% 100% 0/0 50% 50% 0}
+.pw{display:inline-flex;align-items:center}
+.pw>sup{align-self:flex-start;font-size:.62em;line-height:1;margin-left:.12em}
 .partrow{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:8px 0}
 .partrow label{font-size:.95rem;color:var(--muted)}
 input[type=text]{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);width:150px}
@@ -90,7 +98,7 @@ input[type=text]:focus,button:focus-visible{outline:3px solid color-mix(in srgb,
 .fb.ok{color:var(--good)} .fb.no{color:var(--bad)} .fb.near{color:var(--warm)}
 .solbox{margin-top:10px;padding:10px 14px;border-radius:8px;font-size:1rem;background:var(--soft)}
 .solbox ol{margin:6px 0 0;padding-left:22px}
-.solbox li{margin:4px 0;font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.1rem}
+.solbox li{margin:6px 0}
 footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:.85rem}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 .linkbtn{background:none;border:0;color:var(--primary);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
@@ -108,7 +116,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   <div class="wrap">
     <div>
       <div class="eyebrow">Student Learning Page</div>
-      <div class="school">Lincoln International Academy</div>
+      <div class="school">Fractions</div>
     </div>
     <div class="meta">
       <div>Class<b>Math</b></div>
@@ -146,7 +154,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </main>
 <footer>
   <div class="wrap">
-    <div>Lincoln International Academy · Math · Fractions – Practice</div>
+    <div>Math · Fractions – Practice</div>
     <div>Your answers are saved to your student account. <button class="linkbtn" id="resetAll" data-lia-reset>Reset my answers</button></div>
   </div>
 </footer>
@@ -195,19 +203,20 @@ const neg=x=>fr(-x.n,x.d);
 
 /* ---------- display (html) ---------- */
 const MINUS='−';
-const F=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;      // raw, unsimplified
-const sgn=(n,d)=>(n<0?MINUS:'')+(d===1?Math.abs(n):F(Math.abs(n),d));
+const F=(n,d)=>`<span class="frac"><span class="t"><span class="r">${n}</span></span><span class="b"><span class="r">${d}</span></span></span>`;
+const PAR=h=>`<span class="pr"><i class="l"></i><span class="in">${h}</span><i class="r"></i></span>`;      // raw, unsimplified
+const sgn=(n,d)=>(n<0?'<span class="un">'+MINUS+'</span>':'')+(d===1?Math.abs(n):F(Math.abs(n),d));
 const H=x=>sgn(x.n,x.d);                                                         // a rational number
-const HP=x=>x.n<0?'('+H(x)+')':H(x);                                             // …in parentheses when negative
+const HP=x=>x.n<0?PAR(H(x)):H(x);                                             // …in parentheses when negative
 const raw=(n,d)=>sgn(n,d);                                                       // unsimplified, signed
 const SP='<span class="sp"> </span>';
 const MIX=(w,n,d)=>`<span class="mixed">${w}${SP}${F(n,d)}</span>`;
-const toMixed=x=>{ const a=Math.abs(x.n), w=Math.floor(a/x.d), r=a-w*x.d; return (x.n<0?MINUS:'')+(r===0?w:(w?MIX(w,r,x.d):F(r,x.d))); };
-const PW=(base,k)=>`<span class="pw">(${base})<sup>${k<0?MINUS+(-k):k}</sup></span>`;
+const toMixed=x=>{ const a=Math.abs(x.n), w=Math.floor(a/x.d), r=a-w*x.d; return (x.n<0?'<span class="un">'+MINUS+'</span>':'')+(r===0?w:(w?MIX(w,r,x.d):F(r,x.d))); };
+const PW=(base,k)=>`<span class="pw">${PAR(base)}<sup>${k<0?MINUS+(-k):k}</sup></span>`;
 const DOT=' · ', DIV=' ÷ ', EQ=' = ?';
 const plainOf=html=>{                          // text version of a question (for the teacher's "Student responses" page)
-  let s=String(html).replace(/<span class="sp">[^<]*<\/span>/g,' ');
-  for(let i=0;i<6;i++) s=s.replace(/<span class="frac"><span>([^<]*)<\/span><span>([^<]*)<\/span><\/span>/g,(m,a,b)=>{ const w=t=>/[\/ ]/.test(t)?'('+t+')':t; return w(a)+'/'+w(b); });
+  let s=String(html).replace(/<span class="un">([^<]*)<\/span>/g,'$1').replace(/<span class="sp">[^<]*<\/span>/g,' ').replace(/<i class="l"><\/i>/g,'(').replace(/<i class="r"><\/i>/g,')');
+  for(let i=0;i<6;i++) s=s.replace(/<span class="frac"><span class="t"><span class="r">([^<]*)<\/span><\/span><span class="b"><span class="r">([^<]*)<\/span><\/span><\/span>/g,(m,a,b)=>{ const w=t=>/[\/ ]/.test(t)?'('+t+')':t; return w(a)+'/'+w(b); });
   s=s.replace(/<span class="sp">[^<]*<\/span>/g,' ').replace(/<sup>([^<]*)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'');
   return s.replace(/−/g,'-').replace(/\s+/g,' ').trim();
 };
@@ -258,9 +267,11 @@ function makeSet(sd){
     const Sg=()=>r()<.5?-1:1;
     // a reduced fraction: numerator 1..nmax, denominator 2..dmax (never a whole number)
     const RF=(nmax=9,dmax=9)=>{ for(;;){ const n=R(1,nmax), d=R(2,dmax); if(gcd(n,d)===1) return fr(n,d); } };
+    const RP=()=>{ for(;;){ const d=R(2,9), n=R(1,d-1); if(gcd(n,d)===1) return fr(n,d); } };      // proper fraction
+    const RN=d=>{ for(;;){ const n=R(1,d-1); if(gcd(n,d)===1) return n; } };      // numerator of a proper, reduced fraction
     const okDefault=a=>a.n!==0&&Math.abs(a.n)<=150&&a.d<=60;
     let p=null;
-    for(let k=0;k<400;k++){ p=build({R,Pk,Sg,RF}); if((okf||okDefault)(p.ans)) break; }
+    for(let k=0;k<400;k++){ p=build({R,Pk,Sg,RF,RP,RN}); if((okf||okDefault)(p.ans)) break; }
     p.section=section; p.title=title; p.n=idx; p.mode=p.mode||'value'; p.txt=plainOf(p.q); out.push(p);
   };
   const S1='Simplest form', S2='Mixed numbers and improper fractions', S3='Multiplication', S4='Division', S5='Addition and subtraction', S6='Powers', S7='Mixed operations';
@@ -273,8 +284,8 @@ function makeSet(sd){
       sol:[`The greatest common factor of ${N} and ${D} is ${g}.`,`Divide the top and the bottom by ${g}: ${F(N+'÷'+g,D+'÷'+g)} = ${H(base)}`]};
   },a=>a.d>=1);
   /* ---- mixed numbers ---- */
-  for(let i=0;i<3;i++) mk(S2,'Mixed number → improper fraction',({R,RF})=>{
-    const w=R(1,9), f=RF(7,9), ans=fr(w*f.d+f.n,f.d);
+  for(let i=0;i<3;i++) mk(S2,'Mixed number → improper fraction',({R,RP})=>{
+    const w=R(1,9), f=RP(), ans=fr(w*f.d+f.n,f.d);
     return {q:'Write as an improper fraction: '+MIX(w,f.n,f.d),ans,mode:'improper',
       sol:[`Multiply the whole number by the denominator and add the numerator: ${w}·${f.d} + ${f.n} = ${w*f.d+f.n}`,`Keep the denominator: ${H(ans)}`]};
   },a=>true);
@@ -291,24 +302,25 @@ function makeSet(sd){
   mk(S3,'Multiplication',({RF})=>{ const x=RF(9,9), y=RF(9,9); return {q:H(x)+DOT+H(y)+EQ,ans:mul(x,y),sol:mulSol(x,y)}; });
   mk(S3,'Multiplication with negatives',({RF})=>{ const x=neg(RF(8,9)), y=neg(RF(8,9)); return {q:HP(x)+HP(y)+EQ,ans:mul(x,y),sol:['A negative times a negative is positive.',...mulSol(neg(x),neg(y))]}; });
   mk(S3,'Multiplication with negatives',({RF,Sg})=>{ const x=RF(8,9), y=RF(8,9), s=Sg(); const a=s<0?neg(x):x, b=s<0?y:neg(y); return {q:HP(a)+DOT+HP(b)+EQ,ans:mul(a,b),sol:['A positive times a negative is negative.',...mulSol(x,y)]}; });
-  mk(S3,'Product of three fractions',({R,RF})=>{ const x=fr(R(1,9),R(2,9)), y=fr(R(2,15),R(2,5)), z=fr(R(1,9),R(2,5)); return {q:H(x)+DOT+H(y)+DOT+H(z)+EQ,ans:mul(mul(x,y),z),sol:['Multiply all the tops and all the bottoms, cancelling common factors.',`Result: ${H(mul(mul(x,y),z))}`]}; },a=>a.n!==0&&Math.abs(a.n)<=100&&a.d<=60);
+  mk(S3,'Product of three fractions',({R,RF})=>{ const x=RF(9,9), y=RF(14,5), z=RF(9,5); return {q:H(x)+DOT+H(y)+DOT+H(z)+EQ,ans:mul(mul(x,y),z),sol:['Multiply all the tops and all the bottoms, cancelling common factors.',`Result: ${H(mul(mul(x,y),z))}`]}; },a=>a.n!==0&&Math.abs(a.n)<=100&&a.d<=60);
 
   /* ---- division ---- */
+  const noOne=a=>a.n!==0&&!(a.n===1&&a.d===1)&&Math.abs(a.n)<=150&&a.d<=60;
   const divSol=(x,y)=>[`Keep – Change – Flip: ${H(x)}${DOT}${H(fr(y.d,y.n))}`,`Multiply and simplify: ${H(div(x,y))}`];
-  mk(S4,'Division',({RF})=>{ const x=RF(9,9), y=RF(9,9); return {q:H(x)+DIV+H(y)+EQ,ans:div(x,y),sol:divSol(x,y)}; });
-  mk(S4,'Division with negatives',({RF,Sg})=>{ const x=RF(9,9), y=RF(9,9); const a=Sg()<0?neg(x):x, b=Sg()<0?neg(y):y; return {q:HP(a)+DIV+HP(b)+EQ,ans:div(a,b),sol:divSol(a,b)}; });
-  mk(S4,'Fraction over fraction',({RF})=>{ const x=RF(9,9), y=RF(9,9); return {q:`<span class="frac"><span>${H(x)}</span><span>${H(y)}</span></span>`+EQ,ans:div(x,y),sol:['A fraction bar means divide.',...divSol(x,y)]}; });
-  mk(S4,'Fraction over a whole number',({R,RF})=>{ const x=RF(9,9), n=R(2,9); return {q:`<span class="frac"><span>${H(x)}</span><span>${n}</span></span>`+EQ,ans:div(x,fr(n,1)),sol:[`Write the whole number as ${F(n,1)}, then Keep – Change – Flip: ${H(x)}${DOT}${F(1,n)}`,`Simplify: ${H(div(x,fr(n,1)))}`]}; });
+  mk(S4,'Division',({RF})=>{ const x=RF(9,9), y=RF(9,9); return {q:H(x)+DIV+H(y)+EQ,ans:div(x,y),sol:divSol(x,y)}; },noOne);
+  mk(S4,'Division with negatives',({RF,Sg})=>{ const x=RF(9,9), y=RF(9,9); const a=Sg()<0?neg(x):x, b=Sg()<0?neg(y):y; return {q:HP(a)+DIV+HP(b)+EQ,ans:div(a,b),sol:divSol(a,b)}; },noOne);
+  mk(S4,'Fraction over fraction',({RF})=>{ const x=RF(9,9), y=RF(9,9); return {q:F(H(x),H(y))+EQ,ans:div(x,y),sol:['A fraction bar means divide.',...divSol(x,y)]}; },noOne);
+  mk(S4,'Fraction over a whole number',({R,RF})=>{ const x=RF(9,9), n=R(2,9); return {q:F(H(x),n)+EQ,ans:div(x,fr(n,1)),sol:[`Write the whole number as ${F(n,1)}, then Keep – Change – Flip: ${H(x)}${DOT}${F(1,n)}`,`Simplify: ${H(div(x,fr(n,1)))}`]}; });
   mk(S4,'Whole number divided by a fraction',({R,RF})=>{ const n=R(2,9), y=RF(7,9); return {q:n+DIV+H(y)+EQ,ans:div(fr(n,1),y),sol:[`Write ${n} as ${F(n,1)} and Keep – Change – Flip: ${F(n,1)}${DOT}${H(fr(y.d,y.n))}`,`Simplify: ${H(div(fr(n,1),y))}`]}; });
 
   /* ---- addition and subtraction ---- */
-  mk(S5,'Same denominator',({R})=>{ const d=R(3,11); let a=R(1,d-1), b=R(1,d-1); const x=fr(a,d), y=fr(b,d); return {q:F(a,d)+' + '+F(b,d)+EQ,ans:add(x,y),sol:[`The denominators match, so add the tops: ${F(a+'+'+b,d)} = ${F(a+b,d)}`,`Simplify: ${H(add(x,y))}`]}; });
-  mk(S5,'Same denominator',({R})=>{ const d=R(3,11); const a=R(1,d-1), b=R(1,d-1); return {q:F(a,d)+' − '+F(b,d)+EQ,ans:fr(a-b,d),sol:[`The denominators match, so subtract the tops: ${F(a+'−'+b,d)} = ${raw(a-b,d)}`,`Simplify: ${H(fr(a-b,d))}`]}; },a=>a.n!==0);
-  mk(S5,'One denominator is a multiple of the other',({R,RF})=>{ const d1=R(2,6), m=R(2,4), d2=d1*m; const a=R(1,d1*2-1), b=R(1,d2-1); const x=fr(a,d1), y=fr(b,d2); const sub1=(R(0,1)===1);
+  mk(S5,'Same denominator',({R,RN})=>{ const d=R(3,11); let a=RN(d), b=RN(d); const x=fr(a,d), y=fr(b,d); return {q:F(a,d)+' + '+F(b,d)+EQ,ans:add(x,y),sol:[`The denominators match, so add the tops: ${F(a+'+'+b,d)} = ${F(a+b,d)}`,`Simplify: ${H(add(x,y))}`]}; });
+  mk(S5,'Same denominator',({R,RN})=>{ const d=R(3,11); const a=RN(d), b=RN(d); return {q:F(a,d)+' − '+F(b,d)+EQ,ans:fr(a-b,d),sol:[`The denominators match, so subtract the tops: ${F(a+'−'+b,d)} = ${raw(a-b,d)}`,`Simplify: ${H(fr(a-b,d))}`]}; },a=>a.n!==0);
+  mk(S5,'One denominator is a multiple of the other',({R,RN})=>{ const d1=R(2,6), m=R(2,4), d2=d1*m; const a=RN(d1), b=RN(d2); const x=fr(a,d1), y=fr(b,d2); const sub1=(R(0,1)===1);
     return {q:F(a,d1)+(sub1?' − ':' + ')+F(b,d2)+EQ,ans:sub1?sub(x,y):add(x,y),sol:[`Common denominator: ${d2}. Rewrite ${F(a,d1)} = ${F(a*m,d2)}.`,`${F(a*m,d2)}${sub1?' − ':' + '}${F(b,d2)} = ${raw(sub1?a*m-b:a*m+b,d2)} = ${H(sub1?sub(x,y):add(x,y))}`]}; },a=>a.n!==0);
-  mk(S5,'Different denominators',({R})=>{ const d1=R(2,9), d2=R(2,9); if(d1===d2) return {q:'',ans:fr(0,1)}; const a=R(1,9), b=R(1,9); const x=fr(a,d1), y=fr(b,d2);
+  mk(S5,'Different denominators',({R,RN})=>{ const d1=R(2,9), d2=R(2,9); if(d1===d2) return {q:'',ans:fr(0,1)}; const a=RN(d1), b=RN(d2); const x=fr(a,d1), y=fr(b,d2);
     return {q:F(a,d1)+' + '+F(b,d2)+EQ,ans:add(x,y),sol:[`Common denominator: ${d1*d2/gcd(d1,d2)}.`,`${F(a+'·'+(d2/gcd(d1,d2)),(d1*d2/gcd(d1,d2)))} + ${F(b+'·'+(d1/gcd(d1,d2)),(d1*d2/gcd(d1,d2)))} = ${raw(a*d2/gcd(d1,d2)+b*d1/gcd(d1,d2),d1*d2/gcd(d1,d2))} = ${H(add(x,y))}`]}; });
-  mk(S5,'Different denominators',({R})=>{ const d1=R(2,9), d2=R(2,9); if(d1===d2) return {q:'',ans:fr(0,1)}; const a=R(1,9), b=R(1,9); const x=fr(a,d1), y=fr(b,d2);
+  mk(S5,'Different denominators',({R,RN})=>{ const d1=R(2,9), d2=R(2,9); if(d1===d2) return {q:'',ans:fr(0,1)}; const a=RN(d1), b=RN(d2); const x=fr(a,d1), y=fr(b,d2);
     return {q:F(a,d1)+' − '+F(b,d2)+EQ,ans:sub(x,y),sol:[`Common denominator: ${d1*d2/gcd(d1,d2)}.`,`${F(a+'·'+(d2/gcd(d1,d2)),(d1*d2/gcd(d1,d2)))} − ${F(b+'·'+(d1/gcd(d1,d2)),(d1*d2/gcd(d1,d2)))} = ${raw(a*d2/gcd(d1,d2)-b*d1/gcd(d1,d2),d1*d2/gcd(d1,d2))} = ${H(sub(x,y))}`]}; });
   mk(S5,'Negative fractions',({RF})=>{ const x=neg(RF(5,9)), y=RF(5,9); return {q:H(x)+' − '+F(y.n,y.d)+EQ,ans:sub(x,y),sol:[`Common denominator ${x.d*y.d/gcd(x.d,y.d)}, then combine the tops (both are negative).`,`Result: ${H(sub(x,y))}`]}; });
   mk(S5,'Negative fractions',({RF})=>{ const x=neg(RF(7,9)), y=RF(7,9); return {q:H(x)+' + '+F(y.n,y.d)+EQ,ans:add(x,y),sol:[`Common denominator ${x.d*y.d/gcd(x.d,y.d)}, then add the tops (keep the signs).`,`Result: ${H(add(x,y))}`]}; });
@@ -326,14 +338,14 @@ function makeSet(sd){
   const parenOK=a=>a.n!==0&&Math.abs(a.n)<=200&&a.d<=80;
   mk(S7,'Order of operations: ÷ and · from left to right',({RF})=>{ const x=RF(9,9), y=RF(9,9), z=RF(9,9); const s1=div(x,y); return {q:H(x)+DIV+H(y)+DOT+H(z)+EQ,ans:mul(s1,z),sol:[`Divide first (left to right): ${H(x)}${DIV}${H(y)} = ${H(s1)}`,`Then multiply: ${H(s1)}${DOT}${H(z)} = ${H(mul(s1,z))}`]}; },parenOK);
   mk(S7,'Order of operations: multiply before adding',({RF})=>{ const x=RF(9,9), y=RF(9,9), z=RF(9,9); const m=mul(y,z); return {q:H(x)+' + '+H(y)+DOT+H(z)+EQ,ans:add(x,m),sol:[`Multiply first: ${H(y)}${DOT}${H(z)} = ${H(m)}`,`Then add: ${H(x)} + ${H(m)} = ${H(add(x,m))}`]}; },parenOK);
-  mk(S7,'Parentheses first',({RF})=>{ const x=RF(9,9), y=RF(9,9), z=RF(9,9); const s=add(x,y); return {q:'('+H(x)+' + '+H(y)+')'+DIV+H(z)+EQ,ans:div(s,z),sol:[`Parentheses first: ${H(x)} + ${H(y)} = ${H(s)}`,`Then divide: ${H(s)}${DIV}${H(z)} = ${H(div(s,z))}`]}; },parenOK);
+  mk(S7,'Parentheses first',({RF})=>{ const x=RF(9,9), y=RF(9,9), z=RF(9,9); const s=add(x,y); return {q:PAR(H(x)+' + '+H(y))+DIV+H(z)+EQ,ans:div(s,z),sol:[`Parentheses first: ${H(x)} + ${H(y)} = ${H(s)}`,`Then divide: ${H(s)}${DIV}${H(z)} = ${H(div(s,z))}`]}; },parenOK);
   mk(S7,'Exponent before subtracting',({RF})=>{ const x=RF(9,9), y=RF(5,5); const p=pow(y,2); return {q:H(x)+' − '+PW(H(y),2)+EQ,ans:sub(x,p),sol:[`Exponent first: ${PW(H(y),2)} = ${H(p)}`,`Then subtract: ${H(x)} − ${H(p)} = ${H(sub(x,p))}`]}; },parenOK);
   mk(S7,'Exponent, multiplication and subtraction',({RF})=>{ const x=neg(RF(5,5)), y=RF(9,9), z=RF(9,9); const p=pow(x,2), m=mul(p,y); return {q:PW(H(x),2)+DOT+H(y)+' − '+H(z)+EQ,ans:sub(m,z),sol:[`Exponent: ${PW(H(x),2)} = ${H(p)}`,`Multiply: ${H(p)}${DOT}${H(y)} = ${H(m)}`,`Subtract: ${H(m)} − ${H(z)} = ${H(sub(m,z))}`]}; },parenOK);
   mk(S7,'Whole number minus a product',({R,RF})=>{ const n=R(2,5), y=RF(9,9), z=RF(9,9); const m=mul(y,z); return {q:n+' − '+H(y)+DOT+H(z)+EQ,ans:sub(fr(n,1),m),sol:[`Multiply first: ${H(y)}${DOT}${H(z)} = ${H(m)}`,`Subtract: ${n} − ${H(m)} = ${H(sub(fr(n,1),m))}`]}; },parenOK);
-  mk(S7,'Adding mixed numbers',({R,RF})=>{ const w1=R(1,5), w2=R(1,5), f1=RF(5,9), f2=RF(5,9); const x=fr(w1*f1.d+f1.n,f1.d), y=fr(w2*f2.d+f2.n,f2.d); return {q:MIX(w1,f1.n,f1.d)+' + '+MIX(w2,f2.n,f2.d)+EQ,ans:add(x,y),sol:[`Convert to improper fractions: ${H(x)} + ${H(y)}`,`Add: ${H(add(x,y))} = ${toMixed(add(x,y))}`]}; },parenOK);
-  mk(S7,'Multiplying mixed numbers',({R,RF})=>{ const w1=R(1,4), f1=RF(5,9), y=RF(9,9); const x=fr(w1*f1.d+f1.n,f1.d); return {q:MIX(w1,f1.n,f1.d)+DOT+H(y)+EQ,ans:mul(x,y),sol:[`Convert to an improper fraction: ${H(x)}`,`Multiply: ${H(x)}${DOT}${H(y)} = ${H(mul(x,y))}`]}; },parenOK);
-  mk(S7,'Dividing mixed numbers',({R,RF})=>{ const w1=R(1,4), f1=RF(5,9), w2=R(1,3), f2=RF(5,9); const x=fr(w1*f1.d+f1.n,f1.d), y=fr(w2*f2.d+f2.n,f2.d); return {q:MIX(w1,f1.n,f1.d)+DIV+MIX(w2,f2.n,f2.d)+EQ,ans:div(x,y),sol:[`Convert: ${H(x)}${DIV}${H(y)}`,`Keep – Change – Flip: ${H(x)}${DOT}${H(div(fr(1,1),y))} = ${H(div(x,y))}`]}; },parenOK);
-  mk(S7,'Fraction of sums',({RF})=>{ const a=RF(5,9), b=RF(5,9), c=RF(5,9), e=RF(5,9); const top=add(a,b), bot=sub(c,e); if(bot.n===0) return {q:'',ans:fr(0,1)}; return {q:`<span class="frac"><span>${H(a)} + ${H(b)}</span><span>${H(c)} − ${H(e)}</span></span>`+EQ,ans:div(top,bot),sol:[`Top: ${H(a)} + ${H(b)} = ${H(top)}.  Bottom: ${H(c)} − ${H(e)} = ${H(bot)}`,`Divide: ${H(top)}${DIV}${HP(bot)} = ${H(div(top,bot))}`]}; },a=>a.n!==0&&Math.abs(a.n)<=300&&a.d<=200);
+  mk(S7,'Adding mixed numbers',({R,RP})=>{ const w1=R(1,5), w2=R(1,5), f1=RP(), f2=RP(); const x=fr(w1*f1.d+f1.n,f1.d), y=fr(w2*f2.d+f2.n,f2.d); return {q:MIX(w1,f1.n,f1.d)+' + '+MIX(w2,f2.n,f2.d)+EQ,ans:add(x,y),sol:[`Convert to improper fractions: ${H(x)} + ${H(y)}`,`Add: ${H(add(x,y))} = ${toMixed(add(x,y))}`]}; },parenOK);
+  mk(S7,'Multiplying mixed numbers',({R,RF,RP})=>{ const w1=R(1,4), f1=RP(), y=RF(9,9); const x=fr(w1*f1.d+f1.n,f1.d); return {q:MIX(w1,f1.n,f1.d)+DOT+H(y)+EQ,ans:mul(x,y),sol:[`Convert to an improper fraction: ${H(x)}`,`Multiply: ${H(x)}${DOT}${H(y)} = ${H(mul(x,y))}`]}; },parenOK);
+  mk(S7,'Dividing mixed numbers',({R,RP})=>{ const w1=R(1,4), f1=RP(), w2=R(1,3), f2=RP(); const x=fr(w1*f1.d+f1.n,f1.d), y=fr(w2*f2.d+f2.n,f2.d); return {q:MIX(w1,f1.n,f1.d)+DIV+MIX(w2,f2.n,f2.d)+EQ,ans:div(x,y),sol:[`Convert: ${H(x)}${DIV}${H(y)}`,`Keep – Change – Flip: ${H(x)}${DOT}${H(div(fr(1,1),y))} = ${H(div(x,y))}`]}; },parenOK);
+  mk(S7,'Fraction of sums',({RF})=>{ const a=RF(5,9), b=RF(5,9), c=RF(5,9), e=RF(5,9); const top=add(a,b), bot=sub(c,e); if(bot.n===0) return {q:'',ans:fr(0,1)}; return {q:F(H(a)+' + '+H(b),H(c)+' − '+H(e))+EQ,ans:div(top,bot),sol:[`Top: ${H(a)} + ${H(b)} = ${H(top)}.  Bottom: ${H(c)} − ${H(e)} = ${H(bot)}`,`Divide: ${H(top)}${DIV}${HP(bot)} = ${H(div(top,bot))}`]}; },a=>a.n!==0&&Math.abs(a.n)<=300&&a.d<=200);
   return out;
 }
 const P=makeSet(seed);
@@ -390,7 +402,7 @@ function renderProblem(p){
     if(ok&&!e.done){ e.done=true; el.classList.add('done'); $('.badge',el).textContent='✔ Solved'; }
     persist(); updateOverall(); syncSol();
   });
-  sol.addEventListener('click',()=>{ if(sol.disabled) return; if(solHost.innerHTML){ solHost.innerHTML=''; solHost.className=''; } else { solHost.className='solbox'; solHost.innerHTML='<b>Worked solution</b><ol>'+p.sol.map(s=>`<li>${s}</li>`).join('')+'</ol><div style="margin-top:6px">Answer: <b class="math">'+(p.mode==='mixed'?TM(p.ans):T(p.ans))+'</b></div>'; } syncSol(); });
+  sol.addEventListener('click',()=>{ if(sol.disabled) return; if(solHost.innerHTML){ solHost.innerHTML=''; solHost.className=''; } else { solHost.className='solbox'; solHost.innerHTML='<b>Worked solution</b><ol>'+p.sol.map(s=>`<li><div class="q sm">${s}</div></li>`).join('')+'</ol><div style="margin-top:6px">Answer: <b class="math">'+(p.mode==='mixed'?TM(p.ans):T(p.ans))+'</b></div>'; } syncSol(); });
   acts.append(check,sol); el.append(acts,fb,solHost); syncSol();
   return el;
 }
